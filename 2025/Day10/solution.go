@@ -60,10 +60,7 @@ func parseInput(input []string) []*Machine {
 
 type Cache map[uint16]struct{}
 
-func (m *Machine) switchLights(lights uint16, buttons int, sequence []int, cache Cache, maxLevel int) {
-	if len(sequence) >= maxLevel {
-		return
-	}
+func (m *Machine) switchLights(lights uint16, buttons int, sequence []int, cache Cache) {
 	if m.part1 == 1 {
 		return
 	}
@@ -86,22 +83,21 @@ func (m *Machine) switchLights(lights uint16, buttons int, sequence []int, cache
 		if slices.Contains(sequence, b) {
 			continue
 		}
-		m.switchLights(lights, b, append(sequence, b), cacheCopy, maxLevel)
+		m.switchLights(lights, b, append(sequence, b), cacheCopy)
 	}
 }
 
 func findSolutions(input []string) (part1 int, part2 int) {
 	machines := parseInput(input)
 	for _, m := range machines {
-		for i := 1; i <= len(m.Buttons); i++ {
-			for b := range m.Buttons {
-				if m.part1 != 0 {
-					goto out
-				}
-				cache := make(map[uint16]struct{})
-				cache[m.Lights] = struct{}{}
-				m.switchLights(uint16(0), b, []int{b}, cache, i)
+		for b := range m.Buttons {
+			if m.part1 != 0 {
+				goto out
 			}
+			cache := make(map[uint16]struct{})
+			cache[m.Lights] = struct{}{}
+			m.switchLights(uint16(0), b, []int{b}, cache)
+
 		}
 	out:
 		part1 += m.part1
